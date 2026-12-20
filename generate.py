@@ -10,9 +10,14 @@ from zoneinfo import ZoneInfo
 # 1. 基础配置
 # ==============================
 
-API_KEY = os.environ["GROQ_API_KEY"]
+API_KEY = os.environ.get("GROQ_API_KEY")
 
-MODEL = "llama-3.3-70b-versatile"
+if not API_KEY:
+    raise ValueError(
+        "Missing GROQ_API_KEY. Please configure GitHub Secrets."
+    )
+
+MODEL = "openai/gpt-oss-120b"
 
 API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
@@ -262,8 +267,12 @@ for attempt in range(1, 4):
             API_URL,
             headers=headers,
             json=data,
-            timeout=120
+            timeout=180
         )
+
+        if response.status_code != 200:
+            print(f"API Error: {response.status_code}")
+            print(response.text[:2000])
 
         response.raise_for_status()
 
