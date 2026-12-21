@@ -1,3 +1,4 @@
+
 import os
 import re
 import time
@@ -375,9 +376,16 @@ if not match:
         "Cannot find Russian article"
     )
 
-russian_text = match.group(1)
+russian_text = match.group(1).strip()
 
-# 统计俄语单词数量
+if not russian_text:
+
+    raise ValueError(
+        "Russian article is empty"
+    )
+
+
+# 统计俄语单词数量，不设置最低限制
 words = re.findall(
     r"[А-Яа-яЁё]+(?:[-'][А-Яа-яЁё]+)*",
     russian_text
@@ -385,11 +393,7 @@ words = re.findall(
 
 word_count = len(words)
 
-if word_count < 120:
-
-    raise ValueError(
-        f"Russian article is too short: {word_count} words"
-    )
+print(f"Russian words: {word_count}")
 
 
 # ==============================
